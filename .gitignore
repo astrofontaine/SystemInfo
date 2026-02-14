@@ -8,6 +8,7 @@ Thumbs.db
 # Environment files
 .env
 .env.*
+.venv/
 
 # Python cache
 __pycache__/

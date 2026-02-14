@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SystemInfo Collector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main class="container">
+    <h1>SystemInfo Collector</h1>
+    <p>Select what to collect, then run the PowerShell collector.</p>
+
+    <form id="collect-form">
+      <div class="options">
+        <label><input type="checkbox" name="sections" value="CPU" checked> CPU</label>
+        <label><input type="checkbox" name="sections" value="RAM" checked> RAM</label>
+        <label><input type="checkbox" name="sections" value="DISK" checked> Disk</label>
+        <label><input type="checkbox" name="sections" value="OS" checked> OS</label>
+        <label><input type="checkbox" name="sections" value="GPU"> GPU</label>
+      </div>
+      <button type="submit">Collect Info</button>
+    </form>
+
+    <h2>Result</h2>
+    <pre id="result">Waiting for submission...</pre>
+  </main>
+
+  <script>
+    const form = document.getElementById('collect-form');
+    const resultBox = document.getElementById('result');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      resultBox.textContent = 'Collecting...';
+
+      const formData = new FormData(form);
+
+      try {
+        const response = await fetch('/collect', {
+          method: 'POST',
+          body: formData,
+        });
+
+        const payload = await response.json();
+        resultBox.textContent = JSON.stringify(payload, null, 2);
+      } catch (error) {
+        resultBox.textContent = `Request failed: ${error.message}`;
+      }
+    });
+  </script>
+</body>
+</html>
